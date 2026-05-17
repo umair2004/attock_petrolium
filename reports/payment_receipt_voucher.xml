@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="payment_receipt_voucher_report_mufa_template">
+
+        <t t-call="web.html_container">
+<!--            <t t-set="company" t-value="docs.company_id"/>-->
+
+            <t t-foreach="docs" t-as="doc">
+
+<!--            <main>-->
+
+<!--                <t t-set="doc" t-value="docs[0]"/>-->
+
+                <t t-if="doc.reconciled_payment_ids or doc.move_type == 'entry'">
+
+                    <h2 style="text-align:center;">
+                        <t t-esc="doc.company_id.name"/>
+                    </h2>
+
+                    <t t-set="payment" t-value="doc.reconciled_payment_ids and doc.reconciled_payment_ids[0] or False"/>
+
+                    <h4 style="text-align:center;">
+                        <t t-if="payment">
+                            <t t-esc="payment.journal_id.type.capitalize()"/>
+                        </t>
+                        <t t-else="">
+                            <t t-esc="doc.journal_id.type.capitalize()"/>
+                        </t>
+                        <span> </span>
+                        <t t-esc="'Receipt Voucher' if doc.move_type in ('out_invoice','out_refund') else 'Payment Voucher'"/>
+                    </h4>
+                    <br/><br/>
+                    <div style="border-bottom:1px solid black; padding:10px;">
+                        <p><strong>Voucher No: </strong><t t-esc="doc.name"/></p>
+
+                        <p><strong>Voucher Date: </strong>
+                            <t t-if="doc.invoice_date or doc.date">
+                                <t t-esc="(doc.invoice_date or doc.date).strftime('%d-%m-%Y')"/>
+                            </t>
+                        </p>
+
+                        <br/>
+                    </div>
+                    <br/>
+                    <table style="width:100%; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left; padding:5px; font-weight:bold;">A/c Code</th>
+                                <th style="text-align:left; padding:5px; font-weight:bold;">A/c Title</th>
+                                <th style="text-align:left; padding:5px; font-weight:bold;">Narration</th>
+                                <th style="text-align:left; padding:5px; font-weight:bold;">Reference</th>
+                                <th style="text-align:right; padding:5px; font-weight:bold;">Debit</th>
+                                <th style="text-align:right; padding:5px; font-weight:bold;">Credit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="total_debit" t-value="0.0"/>
+                            <t t-set="total_credit" t-value="0.0"/>
+                            <t t-foreach="doc.line_ids.filtered(lambda l: 'WH Base' not in (l.name or ''))" t-as="line">
+                                <tr>
+                                    <td style="padding:5px;"><t t-esc="line.account_id.code"/></td>
+                                    <td style="padding:5px;"><t t-esc="line.account_id.name"/></td>
+                                    <td style="padding:5px;"><t t-esc="line.name or ''"/></td>
+                                    <td style="padding:5px;"><t t-esc="line.ref or ''"/></td>
+                                    <td style="padding:5px; text-align:right;"><t t-esc="line.debit"/></td>
+                                    <td style="padding:5px; text-align:right;"><t t-esc="line.credit"/></td>
+                                </tr>
+                                <t t-set="total_debit" t-value="total_debit + line.debit"/>
+                                <t t-set="total_credit" t-value="total_credit + line.credit"/>
+                            </t>
+                            <tr style="font-weight:bold; border-top:1px solid #000;">
+                                <td colspan="4" style="padding:5px; text-align:right;"></td>
+                                <td style="padding:5px; text-align:right; font-weight:bold;"><t t-esc="'{:.2f}'.format(total_debit)"/></td>
+                                <td style="padding:5px; text-align:right; font-weight:bold;"><t t-esc="'{:.2f}'.format(total_credit)"/></td>
+                            </tr>
+                            <tr>
+                                <td colspan="6" style="padding:5px; text-align:left;">
+                                    <b>In Words: </b>(<t t-esc="doc.currency_id.amount_to_text(total_debit)"/>)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="6" style="padding:5px; text-align:left;">
+                                    <t t-esc="doc.narration"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <br/><br/>
+
+                    <table style="width:100%; margin-top:30px; text-align:center; border-collapse:collapse;">
+                        <tr>
+                            <td style="width:33%; padding:10px;">
+                                _________________________<br/>
+                                Prepared By
+                            </td>
+                            <td style="width:33%; padding:10px;">
+                                _________________________<br/>
+                                Verified By
+                            </td>
+                            <td style="width:33%; padding:10px;">
+                                _________________________<br/>
+                                Approved By
+                            </td>
+                        </tr>
+                    </table>
+
+                </t>
+
+                <t t-if="not doc.reconciled_payment_ids and doc.move_type != 'entry'">
+                    <h3 style="text-align:center;">
+                        No Payment Exists
+                    </h3>
+                </t>
+            </t>
+
+<!--            </main>-->
+        </t>
+    </template>
+
+    <record id="payment_receipt_voucher_report_mufa" model="ir.actions.report">
+        <field name="name">Print Voucher</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">attock_petroleum.payment_receipt_voucher_report_mufa_template</field>
+        <field name="report_file">attock_petroleum.payment_receipt_voucher_report_mufa_template</field>
+        <field name="print_report_name">
+            "Voucher - %s" % (object.name)
+        </field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+    </record>
+</odoo>

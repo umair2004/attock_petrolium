@@ -1,0 +1,18 @@
+<odoo>
+
+    <record id="action_my_custom_entries" model="ir.actions.act_window">
+        <field name="name">My Entries</field>
+        <field name="res_model">my.model</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <menuitem
+    id="menu_my_custom_entries"
+    name="My Entries"
+    parent="account.account_transactions_menu"
+    action="action_my_custom_entries"
+    sequence="10"
+    groups="account.group_account_readonly"/>
+
+</odoo>

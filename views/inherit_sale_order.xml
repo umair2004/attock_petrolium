@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Wizard Form: fetch and select tasks -->
+    <record id="view_sale_order_tasks_wizard_form" model="ir.ui.view">
+        <field name="name">sale.order.tasks.wizard.form</field>
+        <field name="model">sale.order.tasks.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Fetch Project Tasks">
+                <sheet>
+                    <group>
+                        <field name="sale_id" readonly="1"/>
+                        <field name="team_id"/>
+                        <field name="date_start"
+                               string="Date Range"
+                               widget="daterange"
+                               options="{'end_date_field': 'date_end'}"/>
+
+                        <field name="date_end" invisible="1"/>
+
+                    </group>
+
+<!--                    <div invisible="not task_selection_ids">-->
+<!--                        <hr/>-->
+<!--                        <field name="task_selection_ids"-->
+<!--                               nolabel="1"-->
+<!--                               options="{'no_create': True, 'no_create_edit': True}">-->
+<!--                            <list create="0" multi_select="1">-->
+<!--                                <field name="name"/>-->
+<!--                                <field name="custom_done_date"/>-->
+<!--                                <field name="custom_cleaning"/>-->
+<!--                                <field name="custom_illumination"/>-->
+<!--                            </list>-->
+<!--                        </field>-->
+<!--                    </div>-->
+
+                    <div invisible="not task_line_ids">
+                        <hr/>
+                        <button string="Select All" type="object" name="action_select_all" class="btn-primary me-2"/>
+                        <button string="Unselect All" type="object" name="action_unselect_all" class="btn-secondary"/>
+                        <field name="task_line_ids"
+                               nolabel="1"
+                               options="{'no_create': True, 'no_create_edit': True}">
+                            <list editable="top">
+                                <field name="selected"/>
+                                <field name="name"/>
+                                <field name="custom_done_date"/>
+                                <field name="custom_cleaning"/>
+                                <field name="custom_illumination"/>
+                            </list>
+                        </field>
+                    </div>
+
+<!--                    <field name="task_line_ids"-->
+<!--                           nolabel="1"-->
+<!--                           options="{'no_create': True, 'no_create_edit': True}">-->
+<!--                        <list editable="top" multi_edit="1">-->
+<!--                            &lt;!&ndash; Adding a header forces the selection checkboxes to show &ndash;&gt;-->
+<!--                            <header>-->
+<!--                                <button name="action_process_selected"-->
+<!--                                        string="Process Selected"-->
+<!--                                        type="object"-->
+<!--                                        class="btn-primary"/>-->
+<!--                            </header>-->
+
+<!--                            <field name="name"/>-->
+<!--                            <field name="custom_done_date"/>-->
+<!--                            <field name="custom_cleaning"/>-->
+<!--                            <field name="custom_illumination"/>-->
+<!--                        </list>-->
+<!--                    </field>-->
+
+
+
+                    <footer>
+                        <button name="fetch_tasks_for_selection"
+                                string="Fetch Tasks"
+                                type="object"
+                                class="btn-primary"
+                                invisible="task_line_ids"/>
+                        <button name="confirm_selected_tasks"
+                                string="Confirm Selected"
+                                type="object"
+                                class="btn-success"
+                                invisible="not task_line_ids"/>
+                        <button string="Cancel"
+                                class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sale_order_tasks_wizard" model="ir.actions.act_window">
+        <field name="name">Fetch Project Tasks</field>
+        <field name="res_model">sale.order.tasks.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_sale_id': active_id}</field>
+    </record>
+
+    <!-- Add a page in Sale Order to show fetched tasks -->
+    <record id="view_sale_order_form_inherit_tasks" model="ir.ui.view">
+        <field name="name">sale.order.form.tasks.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Project Tasks">
+                    <field name="fetched_task_ids">
+                        <list string="Tasks">
+                            <field name="name"/>
+                            <field name="tax_id"/>
+                            <field name="project_id"/>
+                            <field name="custom_cleaning"/>
+                            <field name="custom_illumination"/>
+                            <field name="custom_done_date"/>
+                            <field name="stage_id"/>
+
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+            <xpath expr="//field[@name='project_id']" position="attributes">
+                <attribute name="domain">[('partner_id','=',partner_id)]</attribute>
+            </xpath>
+
+            <xpath expr="//header" position="inside">
+                <button name="%(action_sale_order_tasks_wizard)d"
+                        string="Fetch Project Tasks"
+                        type="action"
+                        class="btn-primary"
+                        invisible="not project_id or state != 'draft'"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Wizard Action -->
+
+
+    <!-- Button in Sale Order form header -->
+<!--    <record id="view_sale_order_form_button_tasks" model="ir.ui.view">-->
+<!--        <field name="name">sale.order.form.button.tasks</field>-->
+<!--        <field name="model">sale.order</field>-->
+<!--        <field name="inherit_id" ref="sale.view_order_form"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            -->
+<!--        </field>-->
+<!--    </record>-->
+
+</odoo>

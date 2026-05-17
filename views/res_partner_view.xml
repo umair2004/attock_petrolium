@@ -1,0 +1,57 @@
+<odoo>
+
+
+    <record id="action_customer_division_from_partner" model="ir.actions.act_window">
+        <field name="name">Regions</field>
+        <field name="res_model">customer.division</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('partner_id','=',active_id)]</field>
+        <field name="context">{'default_partner_id': active_id}</field>
+    </record>
+
+
+    <record id="view_partner_form_inherit_division" model="ir.ui.view">
+        <field name="name">res.partner.form.division</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(action_customer_division_from_partner)d"
+                        type="action"
+                        class="oe_stat_button"
+                        icon="fa-sitemap">
+                    <field name="division_count" widget="statinfo" string="Regions"/>
+                </button>
+            </xpath>
+
+                <xpath expr="//field[@name='website']" position="before">
+                    <field name="strn" string="STRN"/>
+                </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_partner_search_inherit_regions_sites_mufa" model="ir.ui.view">
+        <field name="name">res.partner.search.region.site.mufa</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//search" position="inside">
+
+                <field name="name"
+                    string="Region"
+                    filter_domain="[('division_ids.name','ilike',self)]"/>
+
+                <field name="name"
+                    string="Site"
+                    filter_domain="[('site_ids.name','ilike',self)]"/>
+
+
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

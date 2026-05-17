@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="attock_petroleum.report_custom_sales_invoice">
+
+<!--        <t t-call="web.external_layout_standard">-->
+<!--            <t t-set="company" t-value="docs.company_id"/>-->
+        <t t-call="web.html_container">
+
+            <t t-foreach="docs" t-as="doc">
+                <br/>
+                <div style="text-align:center; margin-bottom:20px;">
+                    <u><b><h3>SALES TAX INVOICE</h3></b></u>
+                </div>
+                <br/>
+
+                <table style="width:100%;" border="1">
+                    <tr>
+                        <td style="border:1px solid black; padding:5px;">
+                            <b><t t-esc="doc.partner_id.name"/></b><br/>
+                            <t t-if="doc.partner_id.street"><t t-esc="doc.partner_id.street"/><br/></t>
+                            <t t-if="doc.partner_id.street2"><t t-esc="doc.partner_id.street2"/><br/></t>
+                            <t t-if="doc.partner_id.city"><t t-esc="doc.partner_id.city"/>, </t>
+                            <t t-if="doc.partner_id.country_id"><t t-esc="doc.partner_id.country_id.name"/></t><br/>
+                            <b>NTN:</b> <t t-if="doc.partner_id.vat"><t t-esc="doc.partner_id.vat"/></t><br/>
+                            <b>STRN:</b> <!-- add STRN field if available -->
+                        </td>
+
+                        <td style="border:1px solid black; padding:5px;">
+                            <b>Ref:</b> <t t-esc="doc.name"/><br/>
+                            <b>Dated:</b> <t t-esc="doc.invoice_date"/><br/>
+                            <b>NTN:</b> <t t-if="doc.company_id.vat"><t t-esc="doc.company_id.vat"/></t><br/>
+                            <b>STRN:</b> <!-- add STRN field if available -->
+
+
+                        </td>
+                    </tr>
+                </table>
+
+
+                <br/>
+
+                <table style="width:100%;text-align:center;">
+                    <tr>
+                        <th style="border:1px solid black;font-weight:bold;">Sr.</th>
+                        <th style="border:1px solid black;font-weight:bold;">Item</th>
+                        <th style="border:1px solid black;font-weight:bold;">Quantity</th>
+                        <th style="border:1px solid black;font-weight:bold;">Unit Price</th>
+                        <th style="border:1px solid black;font-weight:bold;">Amount</th>
+                    </tr>
+                    <t t-foreach="doc.invoice_line_ids" t-as="line">
+                        <tr>
+                            <td style="border:1px solid black;"><t t-esc="line_index + 1"/></td>
+                            <td style="border:1px solid black;text-align:left;padding-left:5px; padding-right:5px;"><t t-esc="line.product_id.name"/></td>
+                            <td style="border:1px solid black;"><t t-esc="line.quantity"/></td>
+                            <td style="border:1px solid black;text-align:right;padding-left:5px; padding-right:5px;"><t t-esc="line.price_unit"/></td>
+                            <td style="border:1px solid black;text-align:right;padding-left:5px; padding-right:5px;"><t t-esc="line.price_subtotal"/></td>
+                        </tr>
+                    </t>
+                    <tr>
+                        <td colspan="4" style="border:1px solid black;text-align:right;"><b>Subtotal (without tax):</b></td>
+                        <td style="border:1px solid black;text-align:right;padding-left:5px; padding-right:5px;"><b><t t-esc="doc.amount_untaxed"/></b></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" style="border:1px solid black;text-align:right;"><b>Tax:</b></td>
+                        <td style="border:1px solid black;text-align:right;padding-left:5px; padding-right:5px;"><b><t t-esc="doc.amount_tax"/></b></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" style="border:1px solid black;text-align:right;"><b>Total (with tax):</b></td>
+                        <td style="border:1px solid black;text-align:right;padding-left:5px; padding-right:5px;"><b><t t-esc="doc.amount_total"/></b></td>
+                    </tr>
+                    <tr>
+                        <td colspan="5" style="border:1px solid black;text-align:right;"><b><t t-esc="doc.currency_id.amount_to_text(doc.amount_total)"/></b></td>
+                    </tr>
+                </table>
+                <br/>
+
+
+
+<!--                <div t-if="not loop.last" style="page-break-after: always;"></div>-->
+            </t>
+        </t>
+    </template>
+
+    <record id="attock_petroleum.report_custom_sales_invoice_mufa" model="ir.actions.report">
+        <field name="name">Custom Sales Invoice</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">attock_petroleum.report_custom_sales_invoice</field>
+        <field name="report_file">attock_petroleum.report_custom_sales_invoice</field>
+        <field name="print_report_name">'Custom Sales Invoice'</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+    </record>
+</odoo>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Custom Header & Footer: Inherited from the standard external layout -->
+    <template id="custom_standard_layout" inherit_id="web.external_layout_striped">
+        <!-- Customize the Header -->
+        <xpath expr="//div[contains(@t-attf-class, 'header')]" position="replace">
+
+            <div t-attf-class="header o_company_#{comp_id}_layout" style="padding: 10px 10px; border-bottom: 1px solid #333;">
+                <div class="d-flex justify-content-start align-items-center mb-3">
+                    <!-- Company Logo -->
+                    <img t-if="comp_logo" class="o_company_logo_small me-3" t-att-src="comp_logo"
+                         alt="Company Logo"/>
+                    <!-- Company Details -->
+                    <div class="company-details" >
+                        <!-- Company Name -->
+                        <t t-if="comp_name">
+                            <h4 class="company-name" style="font-weight: bold; margin:0 0 0 0;">
+                                <t t-esc="comp_name"/>
+                            </h4>
+                        </t>
+                        <!-- Company Address -->
+<!--                        <t t-if="company.partner_id.street or company.partner_id.city or company.partner_id.zip">-->
+<!--                            <p style="margin: 0; font-size: 12px;">-->
+<!--                                <strong>Address:</strong>-->
+<!--                                <t t-esc="company.partner_id.street or ''"/>-->
+<!--                                <t t-if="company.partner_id.city">, <t t-esc="company.partner_id.city"/></t>-->
+<!--                                <t t-if="company.partner_id.zip">, <t t-esc="company.partner_id.zip"/></t>-->
+<!--                            </p>-->
+<!--                        </t>-->
+                        <!-- Company Contact Info -->
+<!--                        <t t-if="company.partner_id.phone or company.partner_id.email or company.website">-->
+<!--                            <p style="margin: 0; font-size: 12px;">-->
+<!--                                <t t-if="company.partner_id.phone">Phone: <t t-esc="company.partner_id.phone"/> </t>-->
+<!--                                <t t-if="company.partner_id.email">Email: <t t-esc="company.partner_id.email"/> </t>-->
+<!--                                <t t-if="company.website">Website: <t t-esc="company.website"/> </t>-->
+<!--                            </p>-->
+<!--                        </t>-->
+                    </div>
+                </div>
+<!--                <div style="border-bottom: 1px solid #bbb; margin-top: 5px;"></div>-->
+<!--                <hr/>-->
+            </div>
+        </xpath>
+        <!-- Customize the Footer -->
+        <xpath expr="//div[contains(@class, 'o_footer')]" position="replace">
+            <div class="custom_footer text-center" style="border-top: 1px solid #333; padding: 10px 0; font-size: 11px;text-align:center;">
+                <!-- Company Name and Page Number -->
+                <div class="row mb-1">
+<!--                    <div class="col-6 text-start">-->
+<!--                        <strong><t t-esc="company.name"/></strong>-->
+<!--                    </div>-->
+                    <div class="col-12 text-center">
+<!--                        Page: <span class="page"/> / <span class="topage"/>-->
+<!--                        051-5127001 nauman.azhar@apl.com.pk-->
+                        <t t-raw="company_report_footer" />
+
+                    </div>
+                </div>
+                <!-- Company Address -->
+<!--                <div class="row">-->
+<!--                    <div class="col-12 text-center">-->
+<!--                        <p style="margin:0;">-->
+<!--                            <t t-esc="company.partner_id.street or ''"/>-->
+<!--                            <t t-if="company.partner_id.city">, <t t-esc="company.partner_id.city"/></t>-->
+<!--                            <t t-if="company.partner_id.country_id">, <t t-esc="company.partner_id.country_id.name"/></t>-->
+<!--                        </p>-->
+<!--                    </div>-->
+<!--                </div>-->
+            </div>
+        </xpath>
+    </template>
+</odoo>

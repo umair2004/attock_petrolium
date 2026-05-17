@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_compare_alternative_print_wizard,access.compare.alternative.print.wizard,model_compare_alternative_print_wizard,base.group_user,1,1,1,1
+access_sale_order_tasks_wizard,access.sale.order.tasks.wizard,model_sale_order_tasks_wizard,base.group_user,1,1,1,1
+access_sale_order_tasks_wizard_line,access.sale.order.tasks.wizard.line,model_sale_order_tasks_wizard_line,base.group_user,1,1,1,1
+access_project_custom_team,access.project.custom.team,model_project_custom_team,base.group_user,1,1,1,1
+access_customer_site,access.customer.site,model_customer_site,base.group_user,1,1,1,1
+access_customer_division,access.customer.division,model_customer_division,base.group_user,1,1,1,1
+access_task_upload_wizard,access.task.upload.wizard,model_task_upload_wizard,base.group_user,1,1,1,1
+access_summary_report_wizard,access.summary.report.wizard,model_summary_report_wizard,base.group_user,1,1,1,1
+access_invoice_report_wizard,access.invoice.report.wizard,model_invoice_report_wizard,base.group_user,1,1,1,1
+access_summary_report_month,access.summary.report.month,model_summary_report_month,base.group_user,1,1,1,1
+access_maintenance_material_line,access.maintenance.material.line,model_maintenance_material_line,base.group_user,1,1,1,1
+access_excel_sheet,access.excel.sheet,model_excel_sheet,base.group_user,1,1,1,1
+access_change_services_wizard,access.change.services.wizard,model_change_services_wizard,base.group_user,1,1,1,1

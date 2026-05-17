@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+
+    <template id="report_compare_po_lines">
+        <t t-call="web.html_container">
+            <div class="page">
+                <div style="width:100%; text-align:center;">
+                    <h2><t t-esc="comp"/> </h2>
+                    <h5>COMPARATIVE STATEMENT FOR PROCUREMENT OF MISCELLANEOUS JANITORIAL ITEMS FOR SUPPLY AT APL PETROL PUMPS</h5>
+                </div>
+                <br/>
+
+                <table style="width:100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color:#f0f0f0;">
+                            <th style="border:1px solid black;text-align:center;font-weight:bold;">Sr#</th>
+                            <th style="border:1px solid black; text-align:left;font-weight:bold;">Item Description</th>
+                            <th style="border:1px solid black;text-align:center;font-weight:bold;">UOM</th>
+                            <th style="border:1px solid black;text-align:center;font-weight:bold;">Qty</th>
+                            <t t-foreach="vendor_list" t-as="vendor">
+                                <th style="border:1px solid black; text-align:center;font-weight:bold;"><t t-esc="vendor['currency']"/></th>
+                                <th style="border:1px solid black; text-align:center;font-weight:bold;"><t t-esc="vendor['name']"/></th>
+                            </t>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+                        <t t-set="sr_no" t-value="1"/>
+                        <t t-set="vendor_totals" t-value="{}"/>
+                        <t t-foreach="products.items()" t-as="product_pair">
+                            <tr>
+                                <td style="border:1px solid black;text-align:center;"><t t-esc="sr_no"/></td>
+
+                                <t t-set="first_line" t-value="list(product_pair[1].values())[0]"/>
+                                <td style="border:1px solid black;"><t t-esc="first_line.get('product_name','-')"/></td>
+                                <td style="border:1px solid black;text-align:center;"><t t-esc="first_line.get('uom','-')"/></td>
+                                <td style="border:1px solid black;text-align:center;"><t t-esc="first_line.get('qty','-')"/></td>
+
+                                <t t-foreach="vendor_list" t-as="vendor">
+                                    <t t-set="line_data" t-value="product_pair[1].get(str(vendor['id']), {})"/>
+                                    <td style="border:1px solid black; text-align:right;">
+                                        <t t-esc="'{:,.2f}'.format(line_data.get('rate') or 0.0)"/>
+                                    </td>
+                                    <td style="border:1px solid black; text-align:right;">
+                                        <t t-esc="'{:,.2f}'.format(line_data.get('amount') or 0.0)"/>
+                                        <t t-set="vendor_totals" t-value="vendor_totals.update({vendor['id']: vendor_totals.get(vendor['id'],0) + line_data.get('amount',0)}) or vendor_totals"/>
+                                    </td>
+                                </t>
+                            </tr>
+                            <t t-set="sr_no" t-value="sr_no + 1"/>
+                        </t>
+
+                        <!-- Total row -->
+                        <tr style="font-weight:bold; background-color:#f0f0f0;">
+                            <td colspan="4" style="border:1px solid black; text-align:right;">Total</td>
+                            <t t-foreach="vendor_list" t-as="vendor">
+                                <td style="border:1px solid black;"></td>
+                                <td style="border:1px solid black; text-align:right;">
+                                    <t t-esc="'{:,.2f}'.format(vendor_totals.get(vendor['id']) or 0.0)"/>
+                                </td>
+                            </t>
+                        </tr>
+
+                        <tr style="font-weight:bold; background-color:#f0f0f0;">
+                            <td colspan="4" style="border:1px solid black; text-align:right;">Others Tax</td>
+                            <t t-foreach="vendor_list" t-as="vendor">
+                                <td style="border:1px solid black;"></td>
+                                <td style="border:1px solid black; text-align:right;">
+                                    <t t-esc="0.0"/>
+                                </td>
+                            </t>
+                        </tr>
+
+                        <tr style="font-weight:bold; background-color:#f0f0f0;">
+                            <td colspan="4" style="border:1px solid black; text-align:right;">Sales Tax</td>
+                            <t t-foreach="vendor_list" t-as="vendor">
+                                <td style="border:1px solid black;"></td>
+                                <td style="border:1px solid black; text-align:right;">
+                                    <t t-esc="'{:,.2f}'.format(vendor.get('tax_amount') or 0.0)"/>
+                                </td>
+                            </t>
+                        </tr>
+
+                        <tr style="font-weight:bold; background-color:#dcdcdc;">
+                            <td colspan="4" style="border:1px solid black; text-align:right;">
+                                Net Total
+                            </td>
+                            <t t-foreach="vendor_list" t-as="vendor">
+                                <td style="border:1px solid black;"></td>
+                                <td style="border:1px solid black; text-align:right;">
+                                    <t t-esc="'{:,.2f}'.format((vendor_totals.get(vendor['id'], 0.0) or 0.0) + (vendor.get('tax_amount', 0.0) or 0.0))"/>
+                                </td>
+                            </t>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+                <t t-if="remarks">
+                    <br/>
+                    <div style="border-top:1px solid black; padding-top:8px;">
+                        <strong>Remarks</strong>
+                        <div style="margin-top:5px;">
+                            <t t-raw="remarks"/>
+                        </div>
+                    </div>
+                </t>
+
+                <br/>
+                <br/>
+                <br/>
+
+                <t t-if="terms_check">
+                    <br/>
+                    <div style="border-top:1px solid black; padding-top:8px;">
+                        <strong>Terms &amp; Conditions</strong>
+                        <div style="margin-top:5px;">
+                            <t t-raw="terms"/>
+                        </div>
+                    </div>
+                </t>
+                <br/>
+                <br/>
+                <br/>
+                <br/>
+                <br/>
+
+
+                <table style="width:100%;">
+                    <tr>
+                        <td style="width:7%;">
+
+                        </td>
+                        <td style="width:20%; border-top:1px solid black;text-align:center;">
+<!--                            <b>Muhammad Ikhlaq</b><br/>-->
+                            Prepared By
+                        </td>
+                        <td style="width:15%;">
+
+                        </td>
+                        <td style="width:18%; border-top:1px solid black;text-align:center;">
+<!--                            <b>Nauman Azhar</b><br/>-->
+                            Sr. Ex (F&amp;A)
+                        </td>
+                        <td style="width:15%;">
+
+                        </td>
+                        <td style="width:18%; border-top:1px solid black;text-align:center;">
+<!--                            <b>Muhammad Ejaz Ali</b><br/>-->
+                            Facility Coordinator
+                        </td>
+                        <td style="width:7%;">
+
+                        </td>
+                    </tr>
+                </table>
+
+            </div>
+        </t>
+    </template>
+
+
+
+    <record id="paperformat_landscape" model="report.paperformat">
+        <field name="name">Landscape A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">10</field>
+        <field name="dpi">90</field>
+    </record>
+
+
+
+    <record id="action_report_compare_po_lines" model="ir.actions.report">
+        <field name="name">Compare Purchase Order Lines</field>
+        <field name="model">purchase.order.line</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">attock_petroleum.report_compare_po_lines</field>
+        <field name="report_file">attock_petroleum.report_compare_po_lines</field>
+        <field name="paperformat_id" ref="attock_petroleum.paperformat_landscape"/>
+        <field name="print_report_name">
+            'Compare_PO_Lines_%s' % (object[0].order_id.name if object else '')
+        </field>
+    </record>
+
+    <record id="action_report_compare_po_lines_preview" model="ir.actions.report">
+        <field name="name">Compare Purchase Order Lines</field>
+        <field name="model">purchase.order.line</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">attock_petroleum.report_compare_po_lines</field>
+        <field name="report_file">attock_petroleum.report_compare_po_lines</field>
+        <field name="paperformat_id" ref="attock_petroleum.paperformat_landscape"/>
+        <field name="print_report_name">
+            'Compare_PO_Lines_%s' % (object[0].order_id.name if object else '')
+        </field>
+    </record>
+
+    <record id="action_compare_alternative_print_wizard" model="ir.actions.act_window">
+        <field name="name">Compared Lines</field>
+        <field name="res_model">compare.alternative.print.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="purchase_order_form_alternative_print_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.form.alternative.print.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase_requisition.purchase_order_form_inherit"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//button[@name='action_compare_alternative_lines']" position="after">
+                <button
+                    name="%(action_compare_alternative_print_wizard)d"
+                    type="action"
+                    string="Compared Lines"
+                    icon="fa-print"
+                    class="btn-link d-block"
+                    invisible="not alternative_po_ids"/>
+
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

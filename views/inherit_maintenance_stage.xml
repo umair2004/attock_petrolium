@@ -1,0 +1,25 @@
+<odoo>
+    <record id="view_maintenance_stage_form_inherit_done" model="ir.ui.view">
+        <field name="name">maintenance.stage.form.inherit.done</field>
+        <field name="model">maintenance.stage</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_stage_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="inside">
+                <field name="is_done"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="maintenance_stage_tree_inherit_is_done" model="ir.ui.view">
+    <field name="name">maintenance.stage.tree.inherit.is.done</field>
+    <field name="model">maintenance.stage</field>
+    <field name="inherit_id" ref="maintenance.hr_equipment_stage_view_tree"/>
+    <field name="arch" type="xml">
+
+        <xpath expr="//list" position="inside">
+            <field name="is_done" optional="hide"/>
+        </xpath>
+
+    </field>
+</record>
+</odoo>

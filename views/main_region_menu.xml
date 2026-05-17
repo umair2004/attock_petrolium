@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_regions_main"
+          name="Customer Regions"
+          sequence="10"
+          groups="base.group_user"
+          web_icon="attock_petroleum,static/description/color_region_icon.png"/>
+
+    <menuitem id="menu_regions_customers"
+          name="Customers"
+          parent="menu_regions_main"
+          action="account.res_partner_action_customer"
+          sequence="1"/>
+
+    <menuitem id="menu_regions_divisions"
+          name="Regions"
+          parent="menu_regions_main"
+          action="action_customer_division"
+          sequence="2"/>
+
+    <menuitem id="menu_regions_sites"
+          name="Sites"
+          parent="menu_regions_main"
+          action="action_customer_site"
+          sequence="3"/>
+
+<!--    <record id="action_customer_division" model="ir.actions.act_window">-->
+<!--        <field name="name">Regions</field>-->
+<!--        <field name="res_model">customer.division</field>-->
+<!--        <field name="view_mode">list,form</field>-->
+<!--        <field name="view_id" ref="view_customer_division_tree"/>-->
+<!--    </record>-->
+
+<!--    <record id="action_customer_site" model="ir.actions.act_window">-->
+<!--        <field name="name">Sites</field>-->
+<!--        <field name="res_model">customer.site</field>-->
+<!--        <field name="view_mode">list,form</field>-->
+<!--        <field name="view_id" ref="view_customer_site_tree"/>-->
+<!--    </record>-->
+
+<!--    <record id="action_customer_division" model="ir.actions.act_window">-->
+<!--        <field name="name">Regions</field>-->
+<!--        <field name="res_model">customer.division</field>-->
+<!--        <field name="view_mode">list,form</field>-->
+<!--    </record>-->
+
+<!--    <record id="action_customer_site" model="ir.actions.act_window">-->
+<!--        <field name="name">Sites</field>-->
+<!--        <field name="res_model">customer.site</field>-->
+<!--        <field name="view_mode">list,form</field>-->
+<!--    </record>-->
+
+
+</odoo>

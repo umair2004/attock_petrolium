@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <record id="view_invoice_report_wizard_form" model="ir.ui.view">
+        <field name="name">invoice.report.wizard.form</field>
+        <field name="model">invoice.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Tax Report">
+                <group>
+                    <field name="company_id"/>
+                </group>
+
+                <group string="Period">
+                    <field name="year" widget="char"/>
+                    <field name="month_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+
+                <group string="Customer Information">
+                    <field name="partner_id" options="{'no_create': True}"/>
+                    <field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+
+<!--                <group string="Report Information">-->
+<!--                    <field name="subject"/>-->
+<!--                </group>-->
+
+
+                <footer>
+                    <button name="action_generate_report"
+                            string="Generate Report"
+                            type="object"
+                            class="btn-primary"/>
+
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+
+
+    <record id="view_summary_report_wizard_form" model="ir.ui.view">
+        <field name="name">summary.report.wizard.form</field>
+        <field name="model">summary.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Summary Report">
+                <group>
+                    <field name="company_id"/>
+                    <field name="doc_num"/>
+                </group>
+
+                <group string="Period">
+                    <field name="year" widget="char"/>
+                    <field name="month_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+
+                <group string="Customer Information">
+                    <field name="partner_id" options="{'no_create': True}"/>
+                    <field name="company_person" string="Representative"/>
+                    <field name="project_team" string="Teams" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"/>
+
+                </group>
+
+                <group string="Report Information">
+                    <field name="subject"/>
+                </group>
+
+
+                <footer>
+                    <button name="action_generate_report"
+                            string="Generate Report"
+                            type="object"
+                            class="btn-primary"/>
+
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+
+
+    <record id="action_summary_report_wizard" model="ir.actions.act_window">
+        <field name="name">Summary Report</field>
+        <field name="res_model">summary.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_invoice_report_wizard" model="ir.actions.act_window">
+        <field name="name">Invoice Report</field>
+        <field name="res_model">invoice.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_summary_report_root"
+        name="Summary Report"
+        parent="account.menu_finance_reports"
+        sequence="60"/>
+
+    <menuitem
+        id="menu_summary_report_open"
+        name="Generate Summary Report"
+        parent="menu_summary_report_root"
+        action="action_summary_report_wizard"
+        sequence="1"/>
+
+    <menuitem
+        id="menu_invoice_report_open"
+        name="Generate Tax Report"
+        parent="menu_summary_report_root"
+        action="action_invoice_report_wizard"
+        sequence="2"/>
+
+    <record id="month_jan" model="summary.report.month">
+        <field name="name">January</field>
+        <field name="number">1</field>
+    </record>
+
+    <record id="month_feb" model="summary.report.month">
+        <field name="name">February</field>
+        <field name="number">2</field>
+    </record>
+
+    <record id="month_mar" model="summary.report.month">
+        <field name="name">March</field>
+        <field name="number">3</field>
+    </record>
+
+    <record id="month_april" model="summary.report.month">
+        <field name="name">April</field>
+        <field name="number">4</field>
+    </record>
+
+    <record id="month_may" model="summary.report.month">
+        <field name="name">May</field>
+        <field name="number">5</field>
+    </record>
+
+    <record id="month_june" model="summary.report.month">
+        <field name="name">June</field>
+        <field name="number">6</field>
+    </record>
+
+    <record id="month_july" model="summary.report.month">
+        <field name="name">July</field>
+        <field name="number">7</field>
+    </record>
+
+    <record id="month_aug" model="summary.report.month">
+        <field name="name">August</field>
+        <field name="number">8</field>
+    </record>
+
+    <record id="month_sep" model="summary.report.month">
+        <field name="name">September</field>
+        <field name="number">9</field>
+    </record>
+
+    <record id="month_oct" model="summary.report.month">
+        <field name="name">October</field>
+        <field name="number">10</field>
+    </record>
+
+    <record id="month_nov" model="summary.report.month">
+        <field name="name">November</field>
+        <field name="number">11</field>
+    </record>
+
+    <record id="month_dec" model="summary.report.month">
+        <field name="name">December</field>
+        <field name="number">12</field>
+    </record>
+
+</odoo>

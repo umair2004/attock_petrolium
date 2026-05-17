@@ -1,0 +1,27 @@
+<odoo>
+    <!-- Tree / List View -->
+    <record id="view_maintenance_team_list_employee_mufa" model="ir.ui.view">
+        <field name="name">maintenance.team.list.employee.mufa</field>
+        <field name="model">maintenance.team</field>
+        <field name="inherit_id" ref="maintenance.maintenance_team_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='member_ids']" position="replace">
+                <field name="employee_ids" string="Team Members" widget="many2many_tags" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- Form View -->
+    <record id="view_maintenance_team_form_employee_mufa" model="ir.ui.view">
+        <field name="name">maintenance.team.form.employee.mufa</field>
+        <field name="model">maintenance.team</field>
+        <field name="inherit_id" ref="maintenance.maintenance_team_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='member_ids']" position="replace">
+                 <field name="employee_ids" string="Team Members" widget="many2many_tags" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

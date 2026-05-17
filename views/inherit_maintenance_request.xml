@@ -1,0 +1,105 @@
+<odoo>
+    <record id="maintenance_request_form_inherit_products" model="ir.ui.view">
+        <field name="name">maintenance.request.form.products</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+
+
+<!--            <xpath expr="//group[group/field[@name='owner_user_id']]" position="inside">-->
+<!--                <field name="partner_id"-->
+<!--                   string="Customer"-->
+<!--                   invisible="request_type='external'"-->
+<!--                   required="request_type='external'"/>-->
+<!--            </xpath>-->
+
+            <xpath expr="//field[@name='maintenance_type']" position="after">
+                <field name="request_type" string="Request Type"/>
+                <field name="partner_id"
+                   string="Customer"
+                   invisible="request_type == 'internal'"
+                   required="request_type == 'internal'"/>
+<!--                <field name="sale_order_id"/>-->
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+
+                <div class="oe_button_box" name="button_box">
+
+                    <button class="oe_stat_button"
+                            icon="fa-cart-plus"
+                            disabled="1">
+
+                        <div class="o_stat_info">
+
+                            <span class="o_stat_text d-flex align-items-baseline gap-1">
+
+                                <field name="material_line_product_count"
+                                       widget="statinfo"
+                                       string="Products"
+                                       nolabel="1"
+                                       class="oe_inline"/>
+
+                                <span>Products</span>
+
+                            </span>
+
+                            <span class="o_stat_value">
+
+                                <field name="material_line_total_price"
+                                       widget="monetary"
+                                       options="{'currency_field': 'currency_id'}"/>
+
+                                <field name="currency_id" invisible="1"/>
+
+                            </span>
+
+                        </div>
+
+                    </button>
+
+                    <button name="action_view_sale_order" type="object" class="oe_stat_button"
+                            icon="fa-shopping-cart" invisible="not sale_order_id">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">
+                                Sale Order
+                            </span>
+                            <span class="o_stat_value">
+                                <field name="sale_order_id"/>
+                            </span>
+                        </div>
+                    </button>
+
+                </div>
+
+
+
+            </xpath>
+
+            <xpath expr="//notebook/page[field[@name='description']]" position="before">
+
+                <page string="Materials">
+
+                    <field name="material_line_ids">
+
+                        <list editable="bottom">
+                            <field name="product_id"/>
+                            <field name="quantity"/>
+                            <field name="price_unit"/>
+                            <field name="subtotal" readonly="1"/>
+                        </list>
+
+                    </field>
+
+                </page>
+
+            </xpath>
+
+<!--            <xpath expr="//field[@name='stage_id']" position="attributes">-->
+<!--                <attribute name="readonly">stage_locked</attribute>-->
+<!--            </xpath>-->
+
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_compare_alternative_print_wizard" model="ir.ui.view">
+        <field name="name">compare.alternative.print.wizard.form</field>
+        <field name="model">compare.alternative.print.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Compared Lines">
+
+                <group>
+                    <field name="format"/>
+                </group>
+
+                <footer>
+
+<!--                    <button string="Print"-->
+<!--                            type="object"-->
+<!--                            name="action_print"-->
+<!--                            class="btn-primary"/>-->
+
+                    <button string="Download"
+                            type="object"
+                            name="action_print"
+                            class="btn-primary"/>
+
+                    <button string="Preview"
+                            type="object"
+                            name="action_preview"
+                            invisible="format == 'xlsx'"/>
+
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+
+</odoo>

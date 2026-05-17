@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="attock_petroleum.aoc_report_custom_sales_tax_invoice">
+
+<!--        <t t-call="web.external_layout_standard">-->
+<!--            <t t-set="company" t-value="docs.company_id"/>-->
+        <t t-call="web.html_container">
+
+            <t t-foreach="docs" t-as="doc">
+                <br/>
+                <div style="text-align:center; margin-bottom:20px;">
+                    <u><b><h3>SALES TAX INVOICE</h3></b></u>
+                </div>
+                <br/>
+
+                <table style="width:100%;">
+                    <tr>
+                        <td>
+                            <b>Supplier's Name:  <t t-esc="doc.company_id.name"/></b><br/>
+                            <t t-if="doc.company_id.street"><t t-esc="doc.company_id.street"/><br/></t>
+                            <t t-if="doc.company_id.street2"><t t-esc="doc.company_id.street2"/><br/></t>
+                            <t t-if="doc.company_id.city"><t t-esc="doc.company_id.city"/>, </t>
+                            <t t-if="doc.company_id.country_id"><t t-esc="doc.company_id.country_id.name"/></t><br/>
+                            <t t-if="doc.company_id.state_id"><b>Province:</b> <t t-esc="doc.company_id.state_id.name"/><br/></t>
+                            <t t-if="doc.company_id.phone"><b>Telephone No:</b> <t t-esc="doc.company_id.phone"/><br/></t>
+                            <b>Supplier's NTN:</b> <t t-if="doc.company_id.vat"><t t-esc="doc.company_id.vat"/></t><br/>
+                            <b>Supplier's STRN:</b> <!-- add STRN field if available -->
+                            <br/>
+                            <br/>
+                            <b>Buyer's Name:  <t t-esc="doc.partner_id.name"/></b><br/>
+                            <t t-if="doc.partner_id.street"><t t-esc="doc.partner_id.street"/><br/></t>
+                            <t t-if="doc.partner_id.street2"><t t-esc="doc.partner_id.street2"/><br/></t>
+                            <t t-if="doc.partner_id.city"><t t-esc="doc.partner_id.city"/>, </t>
+                            <t t-if="doc.partner_id.country_id"><t t-esc="doc.partner_id.country_id.name"/><br/></t>
+                            <t t-if="doc.partner_id.state_id"><b>Province:</b> <t t-esc="doc.partner_id.state_id.name"/><br/></t>
+                            <b>Buyer's NTN:</b> <t t-if="doc.partner_id.vat"><t t-esc="doc.partner_id.vat"/></t><br/>
+                            <b>Buyer's STRN:</b>
+                        </td>
+
+                        <td>
+                            <b>Invoice No:</b> <t t-esc="doc.name"/><br/>
+                            <b>Invoice Type:</b>
+                            <t t-if="doc.move_type == 'out_invoice'">Sale Invoice</t>
+                            <t t-elif="doc.move_type == 'in_invoice'">Purchase Invoice</t>
+                            <br/>
+                            <b>Dated:</b> <t t-esc="doc.invoice_date"/><br/>
+                            <b>NTN:</b> <t t-if="doc.company_id.vat"><t t-esc="doc.company_id.vat"/></t><br/>
+                            <b>STRN:</b><br/>
+                            <b>HS Code:</b><br/>
+                            <b>Sale Type:</b><br/>
+                            <b>SRO No:</b><br/>
+                            <b>Schedule No:</b><br/>
+                            <b>Item Sr. No:</b>
+
+
+                        </td>
+                    </tr>
+                </table>
+
+
+                <br/>
+
+                <table style="width:100%;text-align:center;">
+                    <tr>
+                        <th style="border:1px solid black;font-weight:bold;">Product</th>
+                        <th style="border:1px solid black;font-weight:bold;">Quantity</th>
+                        <th style="border:1px solid black;font-weight:bold;">UOM</th>
+                        <th style="border:1px solid black;font-weight:bold;">Amount in USD</th>
+                        <th style="border:1px solid black;font-weight:bold;">Conversion Rate PKR</th>
+                        <th style="border:1px solid black;font-weight:bold;">Amount in PKR</th>
+                        <th style="border:1px solid black;font-weight:bold;">Value before Sales Tax PKR</th>
+                        <th style="border:1px solid black;font-weight:bold;">Sales Tax PKR</th>
+                        <th style="border:1px solid black;font-weight:bold;">Value after Sales Tax PKR</th>
+                    </tr>
+
+                    <t t-set="total_usd" t-value="0.0"/>
+                    <t t-set="total_qty" t-value="0.0"/>
+                    <t t-set="total_pkr_subtotal" t-value="0.0"/>
+                    <t t-set="total_tax_pkr" t-value="0.0"/>
+                    <t t-set="total_pkr_total" t-value="0.0"/>
+                    <t t-set="rate" t-value="doc.invoice_currency_rate or 0.0"/>
+
+                    <t t-foreach="doc.invoice_line_ids" t-as="line">
+                        <t t-set="total_qty" t-value="line.quantity + total_qty"/>
+                        <t t-set="subtotal" t-value="line.price_subtotal or 0.0"/>
+                        <t t-set="total" t-value="line.price_total or 0.0"/>
+                        <t t-set="tax" t-value="total - subtotal"/>
+
+                        <t t-set="total_pkr_subtotal" t-value="total_pkr_subtotal + subtotal"/>
+                        <t t-set="total_tax_pkr" t-value="total_tax_pkr + tax"/>
+                        <t t-set="total_pkr_total" t-value="total_pkr_total + total"/>
+
+                        <t t-if="rate > 0">
+                            <t t-set="total_usd" t-value="total_usd + (subtotal / rate)"/>
+                        </t>
+
+                        <tr>
+                            <td style="border-left:1px solid black; border-right:1px solid black; text-align:left;padding-left:5px; padding-right:5px;"><t t-esc="line.product_id.name"/></td>
+                            <td style="border-left:1px solid black; border-right:1px solid black; "><t t-esc="line.quantity"/></td>
+                            <td style="border-left:1px solid black; border-right:1px solid black; "><t t-esc="line.product_uom_id.name"/></td>
+                            <td style="border-left:1px solid black; border-right:1px solid black; text-align:right;padding-left:5px; padding-right:5px;">
+                                <t t-if="doc.invoice_currency_rate and doc.invoice_currency_rate > 0">
+                                    <t t-esc="'%.2f' % (line.price_subtotal / doc.invoice_currency_rate)"/>
+                                </t>
+                                <t t-else="">
+                                    0.00
+                                </t>
+                            </td>
+                            <td style="border-left:1px solid black; border-right:1px solid black; text-align:right;padding-left:5px; padding-right:5px;">
+                                <t t-if="rate > 0">
+                                    <t t-esc="'%.2f' % rate"/>
+                                </t>
+                                <t t-else="">
+                                    0.00
+                                </t>
+                            </td>
+                            <td style="border-left:1px solid black; border-right:1px solid black; text-align:right;padding-left:5px; padding-right:5px;"><t t-esc="'%.2f' % (line.price_subtotal or 0.0)"/></td>
+                            <td style="border-left:1px solid black; border-right:1px solid black; text-align:right;padding-left:5px; padding-right:5px;"><t t-esc="'%.2f' % (line.price_subtotal or 0.0)"/></td>
+                            <td style="border-left:1px solid black; border-right:1px solid black; text-align:right;padding-left:5px; padding-right:5px;">
+                                <t t-set="tax" t-value="(line.price_total or 0.0) - (line.price_subtotal or 0.0)"/>
+                                <t t-esc="'%.2f' % tax"/>
+                            </td>
+                            <td style="border-left:1px solid black; border-right:1px solid black; text-align:right;padding-left:5px; padding-right:5px;"><t t-esc="'%.2f' % (line.price_total or 0.0)"/></td>
+                        </tr>
+                    </t>
+                        <tr style="font-weight:bold; background:#eee;text-align:right;">
+
+<!--                        <td colspan="3" style="border:1px solid black;">Total</td>-->
+
+
+                        <td style="border:1px solid black;">
+
+                        </td>
+
+                        <td style="border:1px solid black;text-align:center;">
+                            <t t-esc="'%.2f' % total_qty"/>
+                        </td>
+
+                        <td style="border:1px solid black;">
+
+                        </td>
+
+                        <td style="border:1px solid black;">
+                            <t t-esc="'%.2f' % total_usd"/>
+                        </td>
+
+
+                        <td style="border:1px solid black;">
+<!--                            <t t-esc="'%.2f' % rate"/>-->
+                        </td>
+
+                        <td style="border:1px solid black;">
+                            <t t-esc="'%.2f' % total_pkr_subtotal"/>
+                        </td>
+
+                        <td style="border:1px solid black;">
+                            <t t-esc="'%.2f' % total_pkr_subtotal"/>
+                        </td>
+
+                        <td style="border:1px solid black;">
+                            <t t-esc="'%.2f' % total_tax_pkr"/>
+                        </td>
+
+                        <td style="border:1px solid black;">
+                            <t t-esc="'%.2f' % total_pkr_total"/>
+                        </td>
+
+                    </tr>
+
+
+<!--                    <tr>-->
+<!--                        <td colspan="4" style="border:1px solid black;text-align:right;"><b>Subtotal (without tax):</b></td>-->
+<!--                        <td style="border:1px solid black;text-align:right;padding-left:5px; padding-right:5px;"><b><t t-esc="doc.amount_untaxed"/></b></td>-->
+<!--                    </tr>-->
+<!--                    <tr>-->
+<!--                        <td colspan="4" style="border:1px solid black;text-align:right;"><b>Tax:</b></td>-->
+<!--                        <td style="border:1px solid black;text-align:right;padding-left:5px; padding-right:5px;"><b><t t-esc="doc.amount_tax"/></b></td>-->
+<!--                    </tr>-->
+<!--                    <tr>-->
+<!--                        <td colspan="4" style="border:1px solid black;text-align:right;"><b>Total (with tax):</b></td>-->
+<!--                        <td style="border:1px solid black;text-align:right;padding-left:5px; padding-right:5px;"><b><t t-esc="doc.amount_total"/></b></td>-->
+<!--                    </tr>-->
+<!--                    <tr>-->
+<!--                        <td colspan="5" style="border:1px solid black;text-align:right;"><b><t t-esc="doc.currency_id.amount_to_text(doc.amount_total)"/></b></td>-->
+<!--                    </tr>-->
+                </table>
+<!--                <t t-set="o" t-value="doc"/>-->
+<!--                <t t-if="o.tax_totals and o.tax_totals.get('display_in_company_currency')">-->
+<!--                    <t t-esc="o.tax_totals.get('display_in_company_currency')"/>-->
+<!--                    <t t-esc="o.tax_totals"/>-->
+<!--                    <t t-set="tax_totals" t-value="o.tax_totals"/>-->
+<!--                    <t t-call="account.document_tax_totals_company_currency_template"/>-->
+<!--                </t>-->
+                <br/>
+
+
+
+<!--                <div t-if="not loop.last" style="page-break-after: always;"></div>-->
+            </t>
+        </t>
+    </template>
+
+    <record id="attock_petroleum.aoc_report_custom_sales_tax_invoice_mufa" model="ir.actions.report">
+        <field name="name">AOC Sales Tax Invoice</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">attock_petroleum.aoc_report_custom_sales_tax_invoice</field>
+        <field name="report_file">attock_petroleum.aoc_report_custom_sales_tax_invoice</field>
+        <field name="print_report_name">'AOC Sales Tax Invoice'</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+    </record>
+</odoo>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <record id="action_task_upload_wizard" model="ir.actions.act_window">
+        <field name="name">Upload Tasks</field>
+        <field name="res_model">task.upload.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+
+
+    <record id="view_task_upload_wizard" model="ir.ui.view">
+        <field name="name">task.upload.wizard.form</field>
+        <field name="model">task.upload.wizard</field>
+
+        <field name="arch" type="xml">
+
+            <form string="Upload Tasks">
+                <sheet>
+                    <group>
+                        <field name="project_id"/>
+                        <field name="customer_id"/>
+
+                        <field name="date_end"
+                               string="Planned Date"
+                               widget="daterange"
+                               options="{'start_date_field': 'date_start'}"/>
+                        <field name="date_start" invisible="1"/>
+
+
+                        <field name="file" filename="file_name"/>
+<!--                        <field name="sheet_id" options="{'no_create': True}" invisible="not sheet_line_ids"/>-->
+                        <field name="sheet_line_ids" invisible="1"/>
+                        <field name="sheet_id" options="{'no_create': True}"/>
+                    </group>
+
+                    <footer>
+                        <button name="action_upload_tasks"
+                                string="Upload"
+                                type="object"
+                                class="btn-primary"/>
+
+                        <button string="Cancel"
+                                class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+
+    <menuitem
+        id="menu_upload_tasks"
+        name="Upload Tasks"
+        parent="project.menu_project_management"
+        action="action_task_upload_wizard"
+        sequence="30"
+    />
+
+</odoo>

@@ -1,0 +1,767 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <record id="paperformat_a4_custom_mufa" model="report.paperformat">
+        <field name="name">A4 Custom</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">40</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_spacing">32</field>
+    </record>
+
+    <template id="summary_report_template">
+
+        <t t-call="web.external_layout_striped">
+            <t t-set="company" t-value="docs.company_id"/>
+
+
+            <main>
+                <div class="page">
+
+                    <div>
+                        <span t-esc="time.strftime('%B %d, %Y')"/>
+                    </div>
+                    <div>
+                        <span t-esc="doc_num"/>
+                    </div>
+                    <br/>
+
+
+                    <div>
+                        <b><span t-esc="cust_per"/></b>
+                    </div>
+                    <div>
+                        <b><span t-esc="cust"/></b>
+                    </div>
+                    <div>
+                        <t t-if="cust_street">
+                            <span t-esc="cust_street"/>,
+                        </t>
+                        <t t-if="cust_city">
+                            <span t-esc="cust_city"/>,
+                        </t>
+                        <t t-if="cust_country_id_name">
+                            <span t-esc="cust_country_id_name"/>
+                        </t>
+                    </div>
+                    <br/>
+
+
+
+                    <div>
+                        Sub:   <u><span t-esc="subject"/></u>
+                    </div>
+                    <br/>
+
+                    Dear Sir,<br/>Apropos to subject following invoices are enclosed:
+
+                    <table class="table" style="margin-top:10px; width:100%;">
+                        <thead>
+                            <tr>
+                                <th style="border:1px solid black; font-weight:bold;" colspan="2">Sr No.</th>
+                                <th style="border:1px solid black; font-weight:bold;">Invoice#</th>
+                                <th style="border:1px solid black; font-weight:bold;">Description</th>
+                                <th style="border:1px solid black; font-weight:bold; text-align:center;">Amount</th>
+                                <th style="border:1px solid black; font-weight:bold; padding-right:0; padding-left:0; text-align:center; white-space: nowrap;">Sales Tax</th>
+                                <th style="border:1px solid black; font-weight:bold; text-align:center;">Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <t t-set="supplied_exist" t-value="False"/>
+
+                            <t t-foreach="grouped_invoice_list" t-as="group">
+
+                                <t t-set="first_row" t-value="True"/>
+
+                                <t t-foreach="group['invoices']" t-as="line">
+                                    <tr>
+                                        <t t-if="first_row">
+                                            <td t-att-rowspan="group['rowspan']" style="vertical-align:middle; font-weight:bold; text-align:center; border:1px solid black;">
+                                                <span t-esc="group['team_name']"/>
+                                            </td>
+                                            <t t-set="first_row" t-value="False"/>
+                                        </t>
+                                        <td style="border:1px solid black; vertical-align:middle;">
+                                            <span t-esc="line['letter_index']"/>
+                                        </td>
+                                        <td style="border:1px solid black;">
+                                            <span t-esc="line['name']"/><br/>Dt. <span t-esc="line['inv_date_format']"/>
+                                        </td>
+
+                                        <t t-if="line.get('is_cleaning_illumination')">
+                                            <td style="border:1px solid black;">
+                                                Cleaning &amp; Maintenance Services to <span t-esc="cust"/> in
+                                                <t t-if="line.get('first_tax_description')"><span t-out="line.get('first_tax_description')"/></t>
+                                                <t t-if="not line.get('first_tax_description')"><span t-esc="line['regions']"/></t> - <span t-esc="line['inv_date_str']"/>
+                                            </td>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-set="supplied_exist" t-value="True"/>
+                                            <td style="border:1px solid black;">
+                                                Miscellaneous Supplies to <span t-esc="cust"/> in <span t-esc="line['regions']"/> - <span t-esc="line['inv_date_str']"/>
+                                            </td>
+                                        </t>
+
+
+
+                                        <td style="text-align:right; border:1px solid black;">
+                                            <span t-esc="'{:.2f}'.format(line['amount_total'] - line['amount_tax'])"/>
+                                        </td>
+                                        <td style="text-align:right; border:1px solid black;">
+                                            <span t-esc="'{:.2f}'.format(line['amount_tax'])"/>
+                                        </td>
+                                        <td style="text-align:right; border:1px solid black;">
+                                            <span t-esc="'{:.2f}'.format(line['amount_total'])"/>
+                                        </td>
+
+                                    </tr>
+                                </t>
+                            </t>
+                            <tr style="background-color:#f0f0f0; font-weight:bold;">
+                                <td colspan="4" style="text-align:center; font-weight:bold; border:1px solid black;">
+                                    Total Amount
+                                </td>
+                                <td style="text-align:right; font-weight:bold; border:1px solid black;">
+                                    <span t-esc="'{:.2f}'.format(total_amount)"/>
+                                </td>
+                                <td style="text-align:right; font-weight:bold; border:1px solid black;">
+                                    <span t-esc="'{:.2f}'.format(total_tax)"/>
+                                </td>
+                                <td style="text-align:right; font-weight:bold; border:1px solid black;">
+                                    <span t-esc="'{:.2f}'.format(total_total)"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    Above in view, payment may kindly be released.<br/>
+                    Query, should there be any, may be discussed at any time, please.<br/><br/>
+
+                    Best Regards,<br/><br/><br/>
+
+                    <p>Encl:</p>
+                    <ul>
+                        <li> <t t-esc="total_inv"/>x Invoices as stated</li>
+                        <t t-if="supplied_exist">
+                            <li>List of Supplied Items</li>
+                        </t>
+
+                    </ul>
+
+
+                    <p>CC: </p>
+
+
+
+<!--                    <t t-foreach="grouped_invoice_list" t-as="group">-->
+<!--                        <t t-foreach="group['invoices']" t-as="line">-->
+
+<!--                            <div style="page-break-before:always;"/>-->
+
+<!--                            <h4 style="text-align:center;">-->
+<!--                                <u>-->
+<!--                                    <span t-esc="line['regions']"/>-->
+<!--                                    <t t-if="line['is_cleaning_illumination']">SERVICES </t> SALES TAX INVOICE-->
+<!--                                </u>-->
+<!--                            </h4>-->
+<!--                            <br/>-->
+
+
+<!--                            <div style="width:100%;">-->
+
+<!--                                <div style="width:40%;float:right;">-->
+<!--                                    Ref: <span t-esc="line['name']"/><br/>-->
+<!--                                    Dated: <span t-esc="line['inv_date_format']"/><br/>-->
+<!--                                    NTN: <span t-esc="comp_vat"/><br/>-->
+
+
+<!--                                    <t t-if="line['is_cleaning_illumination']">-->
+<!--                                        PSTN: P<span t-esc="comp_vat"/>-->
+<!--                                    </t>-->
+<!--                                    <t t-else="">-->
+<!--                                        STRN: <span t-esc="comp_strn"/>-->
+<!--                                    </t>-->
+
+<!--                                </div>-->
+<!--                                <div style="width:60%;">-->
+<!--                                    <b>-->
+<!--                                        <span t-esc="cust"/><br/>-->
+<!--                                        <t t-if="cust_street">-->
+<!--                                            <span t-esc="cust_street"/>,-->
+<!--                                        </t>-->
+<!--                                        <t t-if="cust_street2">-->
+<!--                                            <span t-esc="cust_street2"/>,-->
+<!--                                        </t>-->
+<!--                                        <t t-if="cust_state">-->
+<!--                                            <span t-esc="cust_state"/>,-->
+<!--                                        </t>-->
+<!--                                        <t t-if="cust_city">-->
+<!--                                            <span t-esc="cust_city"/>,-->
+<!--                                        </t>-->
+<!--                                        <t t-if="cust_country_id_name">-->
+<!--                                            <span t-esc="cust_country_id_name"/>-->
+<!--                                        </t>-->
+
+<!--                                    </b>-->
+
+<!--                                    <br/>-->
+<!--                                    NTN: <span t-esc="line['vat']"/><br/>-->
+<!--                                    STN: <span t-esc="line['strn']"/>-->
+
+<!--                                </div>-->
+
+<!--                            </div>-->
+<!--                            <br/>-->
+<!--                            <br/>-->
+
+<!--                            <h5 style="text-align:center;">-->
+<!--                                <u>-->
+<!--                                    <t t-if="line['is_cleaning_illumination']">-->
+<!--                                        CLEANING &amp; PREVENTIVE MAINTENANCE OF SIGNAGE ILLUMINATION &amp;-->
+<!--                                        MISC. SERVICES AT <span t-esc="cust"/> (<span t-esc="line['inv_date_str']"/>)-->
+<!--                                    </t>-->
+<!--                                    <t t-else="">-->
+<!--                                        MISCELLANEOUS SUPPLIES AT <span t-esc="cust"/><br/>(<span t-esc="line['inv_date_str']"/>)-->
+<!--                                    </t>-->
+<!--                                </u>-->
+<!--                            </h5>-->
+
+<!--                            <br/>-->
+
+<!--                            <p>-->
+<!--                                <b><u><span t-esc="line['regions']"/> REGION</u></b>-->
+<!--                            </p>-->
+
+
+<!--                            <table class="table" style="width:80%; margin-top:10px;margin-left:10%; ">-->
+<!--                                <tr>-->
+
+<!--                                    <t t-if="line['is_cleaning_illumination']">-->
+<!--                                        <th style="border:1px solid black;">-->
+<!--                                            <b>Description</b>-->
+<!--                                        </th>-->
+<!--                                        <th style="border:1px solid black; text-align:center;">-->
+<!--                                            <b>No. of Sites</b>-->
+<!--                                        </th>-->
+<!--                                        <th style="border:1px solid black; text-align:center;">-->
+<!--                                            <b>Rate per Site</b>-->
+<!--                                        </th>-->
+<!--                                        <th style="border:1px solid black; text-align:center;">-->
+<!--                                            <b>Amount (<span t-esc="line['currency']"/>) </b>-->
+<!--                                        </th>-->
+<!--                                    </t>-->
+
+<!--                                    <t t-else="">-->
+<!--                                        <th style="border:1px solid black; text-align:center;">-->
+<!--                                            <b>Sr No.</b>-->
+<!--                                        </th>-->
+<!--                                        <th style="border:1px solid black;">-->
+<!--                                            <b>Items</b>-->
+<!--                                        </th>-->
+<!--                                        <th style="border:1px solid black; text-align:center;">-->
+<!--                                            <b>Qty</b>-->
+<!--                                        </th>-->
+<!--                                        <th style="border:1px solid black; text-align:center;">-->
+<!--                                            <b>Unit Price</b>-->
+<!--                                        </th>-->
+<!--                                        <th style="border:1px solid black; text-align:center;">-->
+<!--                                            <b>Amount (<span t-esc="line['currency']"/>) </b>-->
+<!--                                        </th>-->
+<!--                                    </t>-->
+
+<!--                                </tr>-->
+
+<!--                                <t t-foreach="line['lines']" t-as="pro_line">-->
+<!--                                    <tr>-->
+<!--                                        <t t-if="not line['is_cleaning_illumination']">-->
+<!--                                            <td style="border:1px solid black;"><t t-esc="pro_line_index + 1"/></td>-->
+<!--                                        </t>-->
+<!--                                        <td style="border:1px solid black;"><t t-esc="pro_line['product_name']"/></td>-->
+<!--                                        <td style="text-align:center; border:1px solid black;"><t t-esc="pro_line['qty']"/></td>-->
+<!--                                        <td style="text-align:right; border:1px solid black;"><t t-esc="'{:.2f}'.format(pro_line['rate'])"/></td>-->
+<!--                                        <td style="text-align:right; border:1px solid black;"><t t-esc="'{:.2f}'.format(pro_line['amount'])"/></td>-->
+<!--&lt;!&ndash;                                        <td><t t-esc="pro_line['tax']"/></td>&ndash;&gt;-->
+<!--                                    </tr>-->
+<!--                                </t>-->
+<!--                                <tr>-->
+<!--                                    <t t-if="not line['is_cleaning_illumination']">-->
+<!--                                        <td colspan="4" style="text-align:right;border:1px solid black;">-->
+<!--                                            <b>Gross Total (<span t-esc="line['currency']"/>)</b>-->
+
+<!--                                        </td>-->
+<!--                                    </t>-->
+<!--                                    <t t-else="">-->
+<!--                                        <td colspan="3" style="text-align:right;border:1px solid black;">-->
+<!--                                            <b>Gross Total (<span t-esc="line['currency']"/>)</b>-->
+
+<!--                                        </td>-->
+<!--                                    </t>-->
+
+<!--                                    <td style="text-align:right;border:1px solid black;">-->
+<!--                                        <b><span t-esc="'{:.2f}'.format(line['amount_total'] - line['amount_tax'])"/></b>-->
+<!--                                    </td>-->
+<!--                                </tr>-->
+<!--                                <tr>-->
+<!--&lt;!&ndash;                                    <td colspan="4" style="text-align:right;">&ndash;&gt;-->
+<!--&lt;!&ndash;                                        <b>Sales Tax</b>&ndash;&gt;-->
+
+<!--&lt;!&ndash;                                    </td>&ndash;&gt;-->
+
+<!--                                    <t t-if="not line['is_cleaning_illumination']">-->
+<!--                                        <td colspan="4" style="text-align:right;border:1px solid black;">-->
+<!--                                            <b>Sales Tax <t t-if="line['inv_tax_rate']"> @ <t t-esc="line['inv_tax_rate']"/> </t> (<span t-esc="line['currency']"/>)</b>-->
+
+<!--                                        </td>-->
+<!--                                    </t>-->
+<!--                                    <t t-else="">-->
+<!--                                        <td colspan="3" style="text-align:right;border:1px solid black;">-->
+<!--                                            <b>Sales Tax <t t-if="line['inv_tax_rate']"> @ <t t-esc="line['inv_tax_rate']"/> </t> (<span t-esc="line['currency']"/>)</b>-->
+
+<!--                                        </td>-->
+<!--                                    </t>-->
+
+<!--                                    <td style="text-align:right;border:1px solid black;">-->
+<!--                                        <b><span t-esc="'{:.2f}'.format(line['amount_tax'])"/></b>-->
+
+<!--                                    </td>-->
+<!--                                </tr>-->
+<!--                                <tr>-->
+<!--&lt;!&ndash;                                    <td colspan="4" style="text-align:right;">&ndash;&gt;-->
+<!--&lt;!&ndash;                                        <b>Ground Total</b>&ndash;&gt;-->
+
+<!--&lt;!&ndash;                                    </td>&ndash;&gt;-->
+
+<!--                                    <t t-if="not line['is_cleaning_illumination']">-->
+<!--                                        <td colspan="4" style="text-align:right;border:1px solid black;">-->
+<!--                                            <b>Ground Total (<span t-esc="line['currency']"/>)</b>-->
+
+<!--                                        </td>-->
+<!--                                    </t>-->
+<!--                                    <t t-else="">-->
+<!--                                        <td colspan="3" style="text-align:right;border:1px solid black;">-->
+<!--                                            <b>Ground Total (<span t-esc="line['currency']"/>)</b>-->
+
+<!--                                        </td>-->
+<!--                                    </t>-->
+
+<!--                                    <td style="text-align:right;border:1px solid black;">-->
+
+<!--                                        <b><span t-esc="'{:.2f}'.format(line['amount_total'])"/></b>-->
+<!--                                    </td>-->
+<!--                                </tr>-->
+
+
+<!--                                <tr>-->
+
+<!--                                    <t t-if="not line['is_cleaning_illumination']">-->
+<!--                                        <td colspan="5" style="text-align:center;border:1px solid black;">-->
+<!--                                            (<t t-esc="line['amount_in_words']"/>)-->
+<!--                                        </td>-->
+<!--                                    </t>-->
+<!--                                    <t t-else="">-->
+<!--                                        <td colspan="4" style="text-align:center;border:1px solid black;">-->
+<!--                                            (<t t-esc="line['amount_in_words']"/>)-->
+<!--                                        </td>-->
+<!--                                    </t>-->
+
+<!--                                </tr>-->
+
+
+
+<!--                            </table>-->
+<!--                            <br/><br/>-->
+<!--                            for <span t-esc="comp_name"/>-->
+<!--                            <br/><br/><br/>-->
+<!--                            _______________________________<br/>Facility Coordinator-->
+
+<!--                        </t>-->
+<!--                    </t>-->
+
+
+
+
+                </div>
+            </main>
+
+        </t>
+    </template>
+
+
+    <template id="invoice_report_template">
+
+        <t t-call="web.external_layout_striped">
+            <t t-set="company" t-value="docs.company_id"/>
+
+
+            <main>
+                <div class="page">
+
+
+                    <t t-foreach="grouped_invoice_list" t-as="group">
+                        <t t-foreach="group['invoices']" t-as="line">
+
+                            <div style="page-break-before:always;"/>
+
+                            <h4 style="text-align:center;">
+                                <u>
+                                    <t t-if="line.get('first_tax_description')"><span t-out="line.get('first_tax_description')"/></t>
+                                    <t t-if="not line.get('first_tax_description')"><span t-esc="line['regions']"/></t>
+                                    <t t-if="line.get('is_cleaning_illumination')"> SERVICES</t> SALES TAX INVOICE
+                                </u>
+                            </h4>
+                            <br/>
+
+
+                            <div style="width:100%;">
+
+                                <div style="width:40%;float:right;">
+                                    Ref: <span t-esc="line['name']"/><br/>
+                                    Dated: <span t-esc="line['inv_date_format']"/><br/>
+                                    NTN: <span t-esc="comp_vat"/><br/>
+
+
+                                    <t t-if="line.get('is_cleaning_illumination')">
+                                        PSTN: P<span t-esc="comp_vat"/>
+                                    </t>
+                                    <t t-else="">
+                                        STRN: <span t-esc="comp_strn"/>
+                                    </t>
+
+                                </div>
+                                <div style="width:60%;">
+                                    <b>
+                                        <span t-esc="cust"/><br/>
+                                        <t t-if="cust_street">
+                                            <span t-esc="cust_street"/>,
+                                        </t>
+                                        <t t-if="cust_street2">
+                                            <span t-esc="cust_street2"/>,
+                                        </t>
+                                        <t t-if="cust_state">
+                                            <span t-esc="cust_state"/>,
+                                        </t>
+                                        <t t-if="cust_city">
+                                            <span t-esc="cust_city"/>,
+                                        </t>
+                                        <t t-if="cust_country_id_name">
+                                            <span t-esc="cust_country_id_name"/>
+                                        </t>
+
+                                    </b>
+
+                                    <br/>
+                                    NTN: <span t-esc="line['vat']"/><br/>
+                                    STN: <span t-esc="line['strn']"/>
+
+                                </div>
+
+                            </div>
+                            <br/>
+                            <br/>
+
+                            <h5 style="text-align:center;">
+                                <u>
+                                    <t t-if="line['is_cleaning_illumination']">
+                                        CLEANING &amp; PREVENTIVE MAINTENANCE OF SIGNAGE ILLUMINATION &amp;
+                                        MISC. SERVICES AT <span t-esc="cust"/> (<span t-esc="line['inv_date_str']"/>)
+                                    </t>
+                                    <t t-else="">
+                                        MISCELLANEOUS SUPPLIES AT <span t-esc="cust"/><br/>(<span t-esc="line['inv_date_str']"/>)
+                                    </t>
+                                </u>
+                            </h5>
+
+                            <br/>
+
+                            <p>
+                                <b><u><span t-esc="line['regions']"/> REGION</u></b>
+                            </p>
+
+
+                            <table class="table" style="width:80%; margin-top:10px;margin-left:10%; ">
+                                <tr>
+
+                                    <t t-if="line['is_cleaning_illumination']">
+                                        <th style="border:1px solid black;">
+                                            <b>Description</b>
+                                        </th>
+                                        <th style="border:1px solid black; text-align:center;">
+                                            <b>No. of Sites</b>
+                                        </th>
+                                        <th style="border:1px solid black; text-align:center;">
+                                            <b>Rate per Site</b>
+                                        </th>
+                                        <th style="border:1px solid black; text-align:center;">
+                                            <b>Amount (<span t-esc="line['currency']"/>) </b>
+                                        </th>
+                                    </t>
+
+                                    <t t-else="">
+                                        <th style="border:1px solid black; text-align:center;">
+                                            <b>Sr No.</b>
+                                        </th>
+                                        <th style="border:1px solid black;">
+                                            <b>Items</b>
+                                        </th>
+                                        <th style="border:1px solid black; text-align:center;">
+                                            <b>Qty</b>
+                                        </th>
+                                        <th style="border:1px solid black; text-align:center;">
+                                            <b>Unit Price</b>
+                                        </th>
+                                        <th style="border:1px solid black; text-align:center;">
+                                            <b>Amount (<span t-esc="line['currency']"/>) </b>
+                                        </th>
+                                    </t>
+
+                                </tr>
+
+                                <t t-foreach="line['lines']" t-as="pro_line">
+                                    <tr>
+                                        <t t-if="not line['is_cleaning_illumination']">
+                                            <td style="border:1px solid black;"><t t-esc="pro_line_index + 1"/></td>
+                                        </t>
+                                        <td style="border:1px solid black;"><t t-esc="pro_line['product_name']"/></td>
+                                        <td style="text-align:center; border:1px solid black;"><t t-esc="pro_line['qty']"/></td>
+                                        <td style="text-align:right; border:1px solid black;"><t t-esc="'{:.2f}'.format(pro_line['rate'])"/></td>
+                                        <td style="text-align:right; border:1px solid black;"><t t-esc="'{:.2f}'.format(pro_line['amount'])"/></td>
+<!--                                        <td><t t-esc="pro_line['tax']"/></td>-->
+                                    </tr>
+                                </t>
+                                <tr>
+                                    <t t-if="not line['is_cleaning_illumination']">
+                                        <td colspan="4" style="text-align:right;border:1px solid black;">
+                                            <b>Gross Total (<span t-esc="line['currency']"/>)</b>
+
+                                        </td>
+                                    </t>
+                                    <t t-else="">
+                                        <td colspan="3" style="text-align:right;border:1px solid black;">
+                                            <b>Gross Total (<span t-esc="line['currency']"/>)</b>
+
+                                        </td>
+                                    </t>
+
+                                    <td style="text-align:right;border:1px solid black;">
+                                        <b><span t-esc="'{:.2f}'.format(line['amount_total'] - line['amount_tax'])"/></b>
+                                    </td>
+                                </tr>
+                                <tr>
+<!--                                    <td colspan="4" style="text-align:right;">-->
+<!--                                        <b>Sales Tax</b>-->
+
+<!--                                    </td>-->
+
+                                    <t t-if="not line.get('is_cleaning_illumination')">
+                                        <td colspan="4" style="text-align:right;border:1px solid black;">
+                                            <b>Sales Tax <t t-if="line['inv_tax_rate']"> @ <t t-esc="line['inv_tax_rate']"/> </t> (<span t-esc="line['currency']"/>)</b>
+
+                                        </td>
+                                    </t>
+                                    <t t-else="">
+                                        <td colspan="3" style="text-align:right;border:1px solid black;">
+                                            <b>Sales Tax <t t-if="line['inv_tax_rate']"> @ <t t-esc="line['inv_tax_rate']"/> </t> (<span t-esc="line['currency']"/>)</b>
+
+                                        </td>
+                                    </t>
+
+                                    <td style="text-align:right;border:1px solid black;">
+                                        <b><span t-esc="'{:.2f}'.format(line['amount_tax'])"/></b>
+
+                                    </td>
+                                </tr>
+                                <tr>
+<!--                                    <td colspan="4" style="text-align:right;">-->
+<!--                                        <b>Ground Total</b>-->
+
+<!--                                    </td>-->
+
+                                    <t t-if="not line.get('is_cleaning_illumination')">
+                                        <td colspan="4" style="text-align:right;border:1px solid black;">
+                                            <b>Ground Total (<span t-esc="line['currency']"/>)</b>
+
+                                        </td>
+                                    </t>
+                                    <t t-else="">
+                                        <td colspan="3" style="text-align:right;border:1px solid black;">
+                                            <b>Ground Total (<span t-esc="line['currency']"/>)</b>
+
+                                        </td>
+                                    </t>
+
+                                    <td style="text-align:right;border:1px solid black;">
+
+                                        <b><span t-esc="'{:.2f}'.format(line['amount_total'])"/></b>
+                                    </td>
+                                </tr>
+
+
+                                <tr>
+
+                                    <t t-if="not line.get('is_cleaning_illumination')">
+                                        <td colspan="5" style="text-align:center;border:1px solid black;">
+                                            (<t t-esc="line['amount_in_words']"/>)
+                                        </td>
+                                    </t>
+                                    <t t-else="">
+                                        <td colspan="4" style="text-align:center;border:1px solid black;">
+                                            (<t t-esc="line['amount_in_words']"/>)
+                                        </td>
+                                    </t>
+
+                                </tr>
+
+
+
+                            </table>
+<!--                            <br/><br/>-->
+                            for <span t-esc="comp_name"/>
+                            <br/><br/><br/>
+                            _______________________________<br/>Facility Coordinator
+
+                        </t>
+                    </t>
+
+
+<!--                    <h2 style="text-align:center;">-->
+<!--                        TAX WISE SALES REPORT-->
+<!--                    </h2>-->
+
+<!--                    &lt;!&ndash; LOOP TAX GROUPS &ndash;&gt;-->
+<!--                    <t t-foreach="grouped_invoice_list" t-as="group">-->
+
+<!--&lt;!&ndash;                        <div style="page-break-before:always;"/>&ndash;&gt;-->
+
+<!--                        &lt;!&ndash; TAX HEADER &ndash;&gt;-->
+<!--                        <h3 style="text-align:center;">-->
+<!--                            <u>Tax: <span t-esc="group['tax_name']"/></u>-->
+<!--                        </h3>-->
+
+<!--                        <table style="width:100%; border-collapse:collapse; margin-top:20px;">-->
+
+<!--                            <tr>-->
+<!--                                <th style="border:1px solid black;">Sr</th>-->
+<!--                                <th style="border:1px solid black;">Invoice</th>-->
+<!--                                <th style="border:1px solid black;">Date</th>-->
+<!--                                <th style="border:1px solid black;">Product</th>-->
+<!--                                <th style="border:1px solid black;">Qty</th>-->
+<!--                                <th style="border:1px solid black;">Rate</th>-->
+<!--                                <th style="border:1px solid black;">Amount</th>-->
+<!--                                <th style="border:1px solid black;">Tax</th>-->
+<!--                            </tr>-->
+
+<!--                            &lt;!&ndash; LINES &ndash;&gt;-->
+<!--                            <t t-foreach="group['lines']" t-as="line">-->
+<!--                                <tr>-->
+<!--                                    <td style="border:1px solid black;">-->
+<!--                                        <t t-esc="line['sr']"/>-->
+<!--                                    </td>-->
+<!--                                    <td style="border:1px solid black;">-->
+<!--                                        <t t-esc="line['invoice_name']"/>-->
+<!--                                    </td>-->
+<!--                                    <td style="border:1px solid black;">-->
+<!--                                        <t t-esc="line['inv_date_format']"/>-->
+<!--                                    </td>-->
+<!--                                    <td style="border:1px solid black;">-->
+<!--                                        <t t-esc="line['product_name']"/>-->
+<!--                                    </td>-->
+<!--                                    <td style="border:1px solid black; text-align:center;">-->
+<!--                                        <t t-esc="line['qty']"/>-->
+<!--                                    </td>-->
+<!--                                    <td style="border:1px solid black; text-align:right;">-->
+<!--                                        <t t-esc="'{:.2f}'.format(line['rate'])"/>-->
+<!--                                    </td>-->
+<!--                                    <td style="border:1px solid black; text-align:right;">-->
+<!--                                        <t t-esc="'{:.2f}'.format(line['amount'])"/>-->
+<!--                                    </td>-->
+<!--                                    <td style="border:1px solid black; text-align:right;">-->
+<!--                                        <t t-esc="'{:.2f}'.format(line['tax_amount'])"/>-->
+<!--                                    </td>-->
+<!--                                </tr>-->
+<!--                            </t>-->
+
+<!--                            &lt;!&ndash; SUBTOTAL &ndash;&gt;-->
+<!--                            <tr>-->
+<!--                                <td colspan="6" style="text-align:right; border:1px solid black;">-->
+<!--                                    <b>Subtotal</b>-->
+<!--                                </td>-->
+<!--                                <td style="border:1px solid black; text-align:right;">-->
+<!--                                    <b><t t-esc="'{:.2f}'.format(group['subtotal'])"/></b>-->
+<!--                                </td>-->
+<!--                                <td></td>-->
+<!--                            </tr>-->
+
+<!--                            &lt;!&ndash; TAX TOTAL &ndash;&gt;-->
+<!--                            <tr>-->
+<!--                                <td colspan="7" style="text-align:right; border:1px solid black;">-->
+<!--                                    <b>Total Tax</b>-->
+<!--                                </td>-->
+<!--                                <td style="border:1px solid black; text-align:right;">-->
+<!--                                    <b><t t-esc="'{:.2f}'.format(group['tax_total'])"/></b>-->
+<!--                                </td>-->
+<!--                            </tr>-->
+
+<!--                            &lt;!&ndash; GRAND TOTAL &ndash;&gt;-->
+<!--                            <tr>-->
+<!--                                <td colspan="7" style="text-align:right; border:1px solid black;">-->
+<!--                                    <b>Grand Total</b>-->
+<!--                                </td>-->
+<!--                                <td style="border:1px solid black; text-align:right;">-->
+<!--                                    <b><t t-esc="'{:.2f}'.format(group['grand_total'])"/></b>-->
+<!--                                </td>-->
+<!--                            </tr>-->
+
+<!--                        </table>-->
+
+<!--                    </t>-->
+
+<!--                    &lt;!&ndash; OVERALL TOTAL &ndash;&gt;-->
+<!--                    <br/><br/>-->
+<!--                    <h4>-->
+<!--                        Total Invoices: <t t-esc="total_inv"/>-->
+<!--                        <br/>-->
+<!--                        Total Amount: <t t-esc="'{:.2f}'.format(total_amount)"/>-->
+<!--                        <br/>-->
+<!--                        Total Tax: <t t-esc="'{:.2f}'.format(total_tax)"/>-->
+<!--                        <br/>-->
+<!--                        Grand Total: <t t-esc="'{:.2f}'.format(total_total)"/>-->
+<!--                    </h4>-->
+
+
+
+
+                </div>
+            </main>
+
+        </t>
+    </template>
+
+
+
+
+
+    <record id="summary_report_qweb" model="ir.actions.report">
+        <field name="name">Summary Report</field>
+        <field name="model">summary.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">attock_petroleum.summary_report_template</field>
+        <field name="report_file">attock_petroleum.summary_report_template</field>
+        <field name="paperformat_id" ref="attock_petroleum.paperformat_a4_custom_mufa"/>
+    </record>
+
+    <record id="invoice_report_qweb" model="ir.actions.report">
+        <field name="name">Invoice Report</field>
+        <field name="model">invoice.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">attock_petroleum.invoice_report_template</field>
+        <field name="report_file">attock_petroleum.invoice_report_template</field>
+        <field name="paperformat_id" ref="attock_petroleum.paperformat_a4_custom_mufa"/>
+    </record>
+
+
+</odoo>

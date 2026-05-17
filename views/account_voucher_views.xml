@@ -1,0 +1,31 @@
+<odoo>
+
+    <record id="action_cash_journal_entries" model="ir.actions.act_window">
+        <field name="name">Cash Journal Entries</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type','=','entry'), ('default_cash_entry', '=', True)]</field>
+        <field name="context">{'default_default_cash_entry': True, 'default_journal_type': 'cash'}</field>
+    </record>
+
+    <record id="action_bank_journal_entries" model="ir.actions.act_window">
+        <field name="name">Bank Journal Entries</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type','=','entry'), ('default_bank_entry', '=', True)]</field>
+        <field name="context">{'default_default_bank_entry': True, 'default_journal_type': 'bank'}</field>
+    </record>
+
+
+    <menuitem id="menu_cash_journal_entries"
+              name="Cash Journal Entries"
+              parent="account.account_transactions_menu"
+              action="action_cash_journal_entries"
+              sequence="103"/>
+
+    <menuitem id="menu_bank_journal_entries"
+              name="Bank Journal Entries"
+              parent="account.account_transactions_menu"
+              action="action_bank_journal_entries"
+              sequence="104"/>
+</odoo>
